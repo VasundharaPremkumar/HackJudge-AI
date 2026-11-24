@@ -12,10 +12,16 @@ def execute_project(client, project_dir, filename="main.py"):
         start_container(container)
 
         result = container.exec_run(
-        ["timeout", "10s", "python", filename],
-        workdir="/workspace",
-         demux=True
-)
+            ["timeout", "10s", "python", filename],
+            workdir="/workspace",
+            demux=True
+        )
+
+        container.reload()
+
+        print("Container status:", container.status)
+        print("Container state:", container.attrs["State"])
+        print("Memory stats:", container.stats(stream=False)["memory_stats"])
 
         stdout, stderr = result.output
 
@@ -34,4 +40,6 @@ def execute_project(client, project_dir, filename="main.py"):
 
     finally:
         if container:
-            container.remove(force=True)
+            # Temporarily disabled for debugging
+            pass
+            # container.remove(force=True)
